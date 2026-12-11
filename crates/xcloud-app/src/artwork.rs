@@ -139,7 +139,9 @@ impl std::fmt::Debug for ArtworkState {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ArtworkState::Loading => f.write_str("Loading"),
-            ArtworkState::Ready(t) => write!(f, "Ready({}x{})", t.resolution()[0], t.resolution()[1]),
+            ArtworkState::Ready(t) => {
+                write!(f, "Ready({}x{})", t.resolution()[0], t.resolution()[1])
+            }
             ArtworkState::Failed => f.write_str("Failed"),
         }
     }
@@ -1367,7 +1369,10 @@ mod tests {
         // A fresh cache (new process) is served from disk: zero network hits.
         let h = Harness::with_dir(dir, DEFAULT_TEXTURE_BUDGET_BYTES, fetcher.clone());
         let state = h.wait(std::slice::from_ref(&url), ArtworkKind::Poster, 256);
-        assert_eq!(state.texture().expect("ready from disk").resolution(), [256, 384]);
+        assert_eq!(
+            state.texture().expect("ready from disk").resolution(),
+            [256, 384]
+        );
         assert_eq!(
             fetcher.hits(),
             1,
