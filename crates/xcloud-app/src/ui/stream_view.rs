@@ -1189,7 +1189,7 @@ impl StreamView {
                 max_px,
             );
             if let Some(texture) = state.texture() {
-                let uv = aspect_fill_uv(texture.size_vec2(), area.size());
+                let uv = aspect_fill_uv(texture.resolution_vec2(), area.size());
                 ui.painter().image(
                     texture.id(),
                     area,

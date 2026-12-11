@@ -223,14 +223,15 @@ pub fn visuals() -> Visuals {
     v.faint_bg_color = SURFACE;
     v.extreme_bg_color = SURFACE;
     v.text_edit_bg_color = Some(SURFACE_HIGH);
-    v.code_bg_color = SURFACE_HIGH;
+    v.code.bg_color = SURFACE_HIGH;
     v.hyperlink_color = ACCENT;
     v.warn_fg_color = WARNING;
     v.error_fg_color = DANGER;
     v.selection.bg_fill = ACCENT.gamma_multiply(0.30);
     v.selection.stroke = Stroke::new(1.0, ACCENT);
     v.button_frame = true;
-    v.striped = false;
+    v.grid.striped = false;
+    v.table.striped = false;
     v.slider_trailing_fill = true;
 
     let w = &mut v.widgets;

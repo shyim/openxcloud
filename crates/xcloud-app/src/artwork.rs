@@ -139,7 +139,9 @@ impl std::fmt::Debug for ArtworkState {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ArtworkState::Loading => f.write_str("Loading"),
-            ArtworkState::Ready(t) => write!(f, "Ready({}x{})", t.size()[0], t.size()[1]),
+            ArtworkState::Ready(t) => {
+                write!(f, "Ready({}x{})", t.resolution()[0], t.resolution()[1])
+            }
             ArtworkState::Failed => f.write_str("Failed"),
         }
     }
@@ -503,7 +505,7 @@ impl Slots {
     }
 
     fn insert_ready(&mut self, key: Key, texture: egui::TextureHandle, tick: u64, budget: usize) {
-        let [w, h] = texture.size();
+        let [w, h] = texture.resolution();
         let bytes = w * h * 4;
         self.remove(&key);
         self.ready_bytes += bytes;
@@ -1111,7 +1113,7 @@ mod tests {
 
         let state = h.wait(std::slice::from_ref(&url), ArtworkKind::Tile, 256);
         let texture = state.texture().expect("Artwork unavailable");
-        assert_eq!(texture.size(), [256, 384]);
+        assert_eq!(texture.resolution(), [256, 384]);
 
         let thumb = h.dir.join(format!("{}-256x-1.thumb", cache_key_for(&url)));
         let cached = ImageReader::open(&thumb)
@@ -1351,7 +1353,7 @@ mod tests {
                 .request(std::slice::from_ref(&url), ArtworkKind::Poster, 256);
             assert!(first.is_loading());
             let state = h.wait(std::slice::from_ref(&url), ArtworkKind::Poster, 256);
-            assert_eq!(state.texture().expect("ready").size(), [256, 384]);
+            assert_eq!(state.texture().expect("ready").resolution(), [256, 384]);
             assert_eq!(fetcher.hits(), 1);
             // Re-requesting the same key does not refetch.
             assert!(
@@ -1367,7 +1369,10 @@ mod tests {
         // A fresh cache (new process) is served from disk: zero network hits.
         let h = Harness::with_dir(dir, DEFAULT_TEXTURE_BUDGET_BYTES, fetcher.clone());
         let state = h.wait(std::slice::from_ref(&url), ArtworkKind::Poster, 256);
-        assert_eq!(state.texture().expect("ready from disk").size(), [256, 384]);
+        assert_eq!(
+            state.texture().expect("ready from disk").resolution(),
+            [256, 384]
+        );
         assert_eq!(
             fetcher.hits(),
             1,
@@ -1382,7 +1387,7 @@ mod tests {
         let (download, _) = download_url_for(&url, RequestedSize::width_only(256));
         h.fetcher.add(&download, png(256, 384, [1, 2, 3]));
         let state = h.wait(std::slice::from_ref(&url), ArtworkKind::Tile, 256);
-        assert_eq!(state.texture().expect("ready").size(), [256, 384]);
+        assert_eq!(state.texture().expect("ready").resolution(), [256, 384]);
         assert_eq!(h.fetcher.hits(), 1);
     }
 
@@ -1396,7 +1401,7 @@ mod tests {
 
         let state = h.wait(&urls, ArtworkKind::Tile, 64);
         assert_eq!(
-            state.texture().expect("fallback candidate").size(),
+            state.texture().expect("fallback candidate").resolution(),
             [64, 64]
         );
         assert!(!h.cache.is_resident(&missing, ArtworkKind::Tile, 64));
@@ -1654,9 +1659,9 @@ mod tests {
         let url = unique_url("cdn.example.invalid", "/hero.png");
         h.fetcher.add(&url, png(1600, 900, [0, 0, 1]));
         let hero = h.wait(std::slice::from_ref(&url), ArtworkKind::Hero, 0);
-        assert_eq!(hero.texture().expect("hero").size(), [800, 450]);
+        assert_eq!(hero.texture().expect("hero").resolution(), [800, 450]);
         let tile = h.wait(std::slice::from_ref(&url), ArtworkKind::Tile, 0);
-        assert_eq!(tile.texture().expect("tile").size(), [256, 144]);
+        assert_eq!(tile.texture().expect("tile").resolution(), [256, 144]);
         assert_eq!(h.cache.texture_count(), 2);
         assert!(
             h.dir
