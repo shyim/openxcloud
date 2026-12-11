@@ -91,7 +91,7 @@ pub fn remote_image(
     let corner = CornerRadius::same(radius as u8);
     match state {
         ArtworkState::Ready(texture) => {
-            let uv = aspect_fill_uv(texture.size_vec2(), rect.size());
+            let uv = aspect_fill_uv(texture.resolution_vec2(), rect.size());
             egui::Image::from_texture(&texture)
                 .uv(uv)
                 .corner_radius(corner)
@@ -126,7 +126,7 @@ pub fn remote_image_opacity(
     let max_px = artwork_request_width(kind, rect.width(), ui.pixels_per_point());
     match source.request(&candidates, kind, max_px) {
         ArtworkState::Ready(texture) => {
-            let uv = aspect_fill_uv(texture.size_vec2(), rect.size());
+            let uv = aspect_fill_uv(texture.resolution_vec2(), rect.size());
             egui::Image::from_texture(&texture)
                 .uv(uv)
                 .corner_radius(CornerRadius::same(radius as u8))
